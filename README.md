@@ -59,6 +59,8 @@ dotnet test
 
 ## API Documentation
 
+Each client IP can make 60 requests across all API routes per fixed one-minute window, per API instance. Additional requests receive `429 Too Many Requests` immediately until the window resets.
+
 When running in development mode, Swagger UI is available at `https://localhost:7231/swagger`
 
 ## Technology Stack
