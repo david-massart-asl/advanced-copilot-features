@@ -61,6 +61,10 @@ dotnet test
 
 Each client IP can make 60 requests across all API routes per fixed one-minute window, per API instance. Additional requests receive `429 Too Many Requests` immediately until the window resets.
 
+The Blazor Server UI makes API calls from the UI host, so configure an authenticated, separate quota for it in shared deployments. Generate a random 32-byte key (for example, `openssl rand -base64 32`) and provide it to both processes as the secret configuration value `RateLimiting__UiApiKey`. Do not commit the key. Set the UI's `ApiBaseUrl` to an HTTPS URL; protect the full path to the API, including any proxy-to-API hop. The UI sends this key only to the API over HTTPS and does not follow redirects.
+
+Authenticated UI traffic shares a separate quota of 6,000 requests per minute per API instance, rather than a per-user quota. Adjust the API's `RateLimiting__UiPermitLimit` to a positive integer appropriate for the deployment. Without a matching key, UI requests use the ordinary IP quota; keep the key private to prevent clients from using the UI quota.
+
 When running in development mode, Swagger UI is available at `https://localhost:7231/swagger`
 
 ## Technology Stack

@@ -1,5 +1,6 @@
 using EventRegistration.UI.Components;
 using EventRegistration.UI.Services;
+using System.Net.Http.Headers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,16 @@ builder.Services.AddRazorComponents()
 builder.Services.AddHttpClient<EventRegistrationApiClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "https://localhost:7231/");
+    var uiApiKey = builder.Configuration["RateLimiting:UiApiKey"];
+    if (uiApiKey is not null)
+    {
+        if (client.BaseAddress.Scheme != Uri.UriSchemeHttps)
+            throw new InvalidOperationException("The UI API key requires an HTTPS API URL.");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", uiApiKey);
+    }
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    AllowAutoRedirect = builder.Configuration["RateLimiting:UiApiKey"] is null
 });
 
 var app = builder.Build();
